@@ -1,6 +1,38 @@
 # PapirVault
 
-PapirVault is a Firebase-backed web application for document upload, issuer verification, and secure verification workflows for both client and issuer users.
+## About the app
+
+PapirVault is an educational web application for issuing, managing, and
+verifying official documents. Its goal is to make document verification
+straightforward: an issuer publishes a document for a client, and a verifier
+can check its record using a unique code or QR link without accessing the
+client's private file.
+
+### Users and main workflows
+
+- **Clients** sign in, view their issued document records, request a missing
+  document from an issuer, and share a verification code or QR link.
+- **Issuers** sign in, review client requests, accept or reject them, and
+  upload documents for the correct client account.
+- **Public verifiers** enter a code or scan a QR link to check a document's
+  issuer, status, and validity without needing an account.
+
+### Technology stack
+
+- **Frontend:** multi-page HTML5, CSS3, and JavaScript.
+- **UI framework and icons:** Bootstrap 5 and Bootstrap Icons, loaded from
+  jsDelivr.
+- **Backend services:** Firebase Authentication, Cloud Firestore, and
+  Firebase Storage.
+- **Hosting:** Firebase Hosting.
+- **Accessibility:** semantic HTML, keyboard-accessible controls, ARIA support,
+  and optional browser text-to-speech through the Web Speech API.
+
+The current app is not built with React or Tailwind.
+
+### Production site
+
+[https://nardahdev.web.app](https://nardahdev.web.app)
 
 ## Automated smoke tests
 
