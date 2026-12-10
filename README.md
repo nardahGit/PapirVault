@@ -2,6 +2,16 @@
 
 PapirVault is a Firebase-backed web application for document upload, issuer verification, and secure verification workflows for both client and issuer users.
 
+## Automated smoke tests
+
+Install the test dependency once with `npm ci`, then run `npm test`.
+The Vitest suite checks the HTML structure of every hosted page, verifies local
+page and asset references, and guards key client-request, issuer-upload,
+verification, and voice-helper accessibility controls.
+
+These are static smoke tests. They do not sign in to Firebase, upload documents,
+or replace real-account end-to-end testing, WAVE, or Lighthouse checks.
+
 ## Changelog
 
 Use this format for future updates:
@@ -161,6 +171,62 @@ What was done:
 Result:
 - Expired documents are consistently reflected even if time passes after upload.
 - Verification/QR payload stays aligned with current document validity.
+
+### 5) Client request routed to the correct issuer group (working)
+
+What was done:
+- `App/Body/ClientVerification.html` lets an authenticated client select an
+  organization type, booking date, and requested document name.
+- The request is saved in the `verificationRequests` collection with the
+  client's authenticated UID, email, selected organization type, normalized
+  organization key, booking date, and requested document name.
+- An `issuer-request` notification is saved in `notifications` with the same
+  organization key and request ID.
+- The issuer dashboard listens for live requests and lets the issuer review,
+  accept, or reject the request.
+
+Result:
+- A client request is routed by the selected organization type to the matching
+  issuer notification group. The client does not need to know an issuer UID.
+- The issuer notification currently appears in the PapirVault issuer dashboard.
+  The code does not send the client's UID or request details to the issuer's
+  email inbox.
+- This separation is intentional: the issuer is a human reviewer who checks
+  the request before accepting it and then deliberately selects the client
+  reference during document upload.
+- The client can view their request history through the authenticated
+  `clientUid` filter.
+
+### 6) Verification without a client UID (working)
+
+Public verification does not use a client UID. `VerifyStatus.html` accepts the
+verification code and calls `getDocumentByVerificationCode()` in
+`App/Main/firebase-documents.js`. Firestore searches the `documents` collection
+by `verificationCode`, recalculates the status, and returns the document title,
+issuer, validity date, status, and code. The verifier only needs the code or QR
+link.
+
+During issuer upload, the client reference is used only to assign ownership.
+The issuer may enter the client's email address; `resolveClientReference()`
+looks up the matching client profile and obtains the UID internally. The
+issuer can also enter a Client ID/UID manually. Neither option sends a UID by
+email, and neither is required for public verification.
+
+The separate issuer legal-verification form in `IssuerVerification.html` still
+shows a Client ID field and requires it together with the reference ID,
+verification code, document details, legal basis, and consent. That is an
+internal issuer review form, not the public verification flow. Its Client ID is
+prefilled from the internal `ownerUid` when the issuer opens verification from
+an uploaded record.
+
+### 7) Issuer 180-day validity policy (working)
+
+`evaluateDocumentStatus()` in `App/Main/firebase-documents.js` allows an
+expiry date up to 180 days after the issue date. It marks a document `Expired`
+when the expiry date exceeds that limit or is already in the past. It marks a
+document `Verified` when it is within the policy or when no expiry date is
+provided. The status, reason, and QR payload are synchronized again when a
+document is read.
 
 ### 5) Password reset flow pages and logic (working in app flow)
 
